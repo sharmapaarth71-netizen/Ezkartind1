@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-black text-white antialiased selection:bg-[#8CD954]/30;
+  }
+  * {
+    @apply border-white/5 outline-[#8CD954];
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .glass-card {
+    @apply bg-white/5 backdrop-blur-xl border border-white/10 rounded-[2rem] shadow-2xl;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-linear-to-r from-white via-white to-white/50;
+  }
+
+  .brand-glow {
+    @apply shadow-[0_0_50px_rgba(140,217,84,0.15)];
+  }
+}
+
+#qr-reader {
+  border: none !important;
+}
+
+#qr-reader__scan_region {
+  background: black !important;
+}
+
+#qr-reader__dashboard_section_csr button {
+  @apply !bg-[#8CD954] !text-black font-bold py-2 px-4 rounded-full text-xs uppercase tracking-widest mt-4 hover:scale-105 active:scale-95 transition-all;
+}
+

@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'sharmapaarth71@gmail.com'
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Product Validation ---
+    function isValidProduct(data) {
+      return data.keys().hasAll(['name', 'price', 'image', 'updatedAt']) 
+        && data.keys().size() <= 6
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.price is number && data.price >= 0
+        && data.image is string && data.image.size() <= 1000
+        && data.updatedAt == request.time;
+    }
+
+    // --- Collections ---
+
+    // Products
+    match /products/{productId} {
+      // Anyone can read products (to shop)
+      allow get, list: if true; 
+      
+      // Only admins can write products
+      allow create: if isAdmin() && isValidProduct(incoming()) && isValidId(productId);
+      
+      allow update: if isAdmin() && isValidProduct(incoming()) && (
+        // Standard action: Update product details
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'price', 'image', 'category', 'updatedAt'])
+      );
+      
+      allow delete: if isAdmin();
+    }
+
+    // Admins list
+    match /admins/{adminId} {
+      // Only existing admins can see who else is an admin
+      allow read: if isAdmin();
+      // Only the system can add admins (manual setup for now or first user check)
+      // For this demo, we might want to let the first user register as admin or use a specific email
+      allow write: if false; // Deny by default, manual entry in console recommended
+    }
+  }
+}

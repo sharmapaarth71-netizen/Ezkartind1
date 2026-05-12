@@ -1,0 +1,8 @@
+{
+  "name": "EZ Kart - Scan & Go Shopping",
+  "description": "Skip the checkout lines. Scan QR codes on your cart, add items as you shop, and pay directly from your phone.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": []
+}
